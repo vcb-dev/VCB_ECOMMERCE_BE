@@ -1,0 +1,12 @@
+target
+node_modules
+uploads
+.git
+.env
+.env.*
+!.env.example
+*.log
+*.md
+scripts
+coverage
+**/.DS_Store

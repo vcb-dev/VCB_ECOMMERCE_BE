@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vcbecom_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: vcbecom
+    ports:
+      - "5432:5432"
+    volumes:
+      - vcbecom_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vcbecom"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  vcbecom_pgdata:
