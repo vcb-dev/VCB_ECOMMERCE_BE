@@ -1,13 +1,16 @@
 use migration::{Migrator, MigratorTrait};
-use sea_orm::{ConnectOptions, Database};
 use std::sync::Arc;
 use tokio::net::TcpListener;
 use tracing::info;
 use vcbecom_be::config::AppConfig;
 use vcbecom_be::create_app;
+use vcbecom_be::db;
 use vcbecom_be::seed;
 use vcbecom_be::state::AppState;
 
+/**
+ * Main function của app
+ */
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
@@ -19,11 +22,8 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     let config = AppConfig::from_env()?;
-    let mut opt = ConnectOptions::new(config.database_url.clone());
-    opt.max_connections(10)
-        .min_connections(1)
-        .sqlx_logging(false);
-    let db = Database::connect(opt).await?;
+    info!("postgres schema {}", config.database_schema);
+    let db = db::connect(&config).await?;
     Migrator::up(&db, None).await?;
 
     let r2 = vcbecom_be::media::client::client(&config.r2);
@@ -44,6 +44,9 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+/**
+ * Function để shutdown signal tức là khi người dùng nhấn Ctrl+C để shutdown app
+ */
 async fn shutdown_signal() {
     let _ = tokio::signal::ctrl_c().await;
 }

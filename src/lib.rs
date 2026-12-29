@@ -3,6 +3,7 @@ pub mod auth;
 pub mod catalog;
 pub mod common;
 pub mod config;
+pub mod db;
 pub mod entity;
 pub mod error;
 pub mod media;
@@ -25,6 +26,9 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::trace::TraceLayer;
 
+/**
+ * Function để tạo app
+ */
 pub fn create_app(state: AppState) -> Router {
     let cors = cors_layer(&state.config);
     let public = Router::new()
@@ -50,7 +54,9 @@ pub fn create_app(state: AppState) -> Router {
         .layer(RequestBodyLimitLayer::new(10 * 1024 * 1024))
         .with_state(state)
 }
-
+/**
+ * Function để tạo cors layer
+ */
 fn cors_layer(config: &AppConfig) -> CorsLayer {
     let origins: Vec<HeaderValue> = config
         .cors_origins
@@ -75,6 +81,9 @@ fn cors_layer(config: &AppConfig) -> CorsLayer {
         ])
 }
 
+/**
+ * Function để tạo security headers
+ */
 async fn security_headers(req: Request, next: Next) -> Response {
     let mut res = next.run(req).await;
     let headers = res.headers_mut();
@@ -90,6 +99,9 @@ async fn security_headers(req: Request, next: Next) -> Response {
     res
 }
 
+/**
+ * Function để kiểm tra health của app
+ */
 async fn health() -> Json<serde_json::Value> {
     Json(serde_json::json!({ "status": "ok" }))
 }
