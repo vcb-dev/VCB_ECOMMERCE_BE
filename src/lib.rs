@@ -8,6 +8,7 @@ pub mod entity;
 pub mod error;
 pub mod media;
 pub mod medicine;
+pub mod navigation;
 pub mod role;
 pub mod seed;
 pub mod state;
@@ -35,6 +36,7 @@ pub fn create_app(state: AppState) -> Router {
         .merge(auth::public_routes())
         .merge(catalog::routes())
         .merge(article::routes())
+        .merge(navigation::routes())
         .route("/", get(health))
         .route("/health", get(health));
     let protected = Router::new()
@@ -69,6 +71,7 @@ fn cors_layer(config: &AppConfig) -> CorsLayer {
         .allow_methods([
             Method::GET,
             Method::POST,
+            Method::PUT,
             Method::PATCH,
             Method::DELETE,
             Method::OPTIONS,
@@ -83,6 +86,7 @@ fn cors_layer(config: &AppConfig) -> CorsLayer {
 
 /**
  * Function để tạo security headers
+ * Security headers là các headers để bảo mật cho app
  */
 async fn security_headers(req: Request, next: Next) -> Response {
     let mut res = next.run(req).await;

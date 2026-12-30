@@ -1,0 +1,350 @@
+{
+  "utility": {
+    "promo": "Miễn phí vận chuyển nhanh trên đơn từ 5 triệu",
+    "promoHref": "/chinh-sach/doi-tra",
+    "left": [
+      {
+        "label": "Việt Nam",
+        "href": "/ve-chung-toi"
+      },
+      {
+        "label": "Cửa hàng",
+        "href": "/ve-chung-toi"
+      }
+    ],
+    "right": [
+      {
+        "label": "Đặt lịch tư vấn",
+        "href": "/hoi-dap"
+      },
+      {
+        "label": "Liên hệ",
+        "href": "/ve-chung-toi"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "womens",
+      "label": "NỮ",
+      "kind": "mega",
+      "panel": {
+        "footerLinks": [
+          {
+            "label": "Mua theo chiến dịch",
+            "href": "/san-pham"
+          },
+          {
+            "label": "Câu chuyện chế tác",
+            "href": "/bai-viet"
+          },
+          {
+            "label": "Gợi ý phối đồ",
+            "href": "/hoi-dap"
+          }
+        ],
+        "columns": [
+          {
+            "kind": "groups",
+            "title": "Danh mục sản phẩm",
+            "groups": [
+              {
+                "heading": "Vòng tay",
+                "viewAllHref": "/san-pham",
+                "viewAllLabel": "Xem tất cả",
+                "links": [
+                  {
+                    "label": "Vòng dây",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Vòng hạt",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Vòng cứng",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              },
+              {
+                "heading": "Bông tai",
+                "viewAllHref": "/san-pham",
+                "viewAllLabel": "Xem tất cả",
+                "links": [
+                  {
+                    "label": "Bông mini",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Bông đính đá",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Bông dài",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              },
+              {
+                "heading": "Dây chuyền",
+                "viewAllHref": "/san-pham",
+                "viewAllLabel": "Xem tất cả",
+                "links": [
+                  {
+                    "label": "Mặt dây",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Dây lớp",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Charm",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              },
+              {
+                "heading": "Nhẫn",
+                "viewAllHref": "/san-pham",
+                "viewAllLabel": "Xem tất cả",
+                "links": [
+                  {
+                    "label": "Nhẫn trơn",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Nhẫn đính đá",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Nhẫn cặp",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              },
+              {
+                "heading": "Lắc tay",
+                "links": [
+                  {
+                    "label": "Lắc hạt",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Lắc charm",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "links",
+            "title": "Chất liệu",
+            "links": [
+              {
+                "label": "Vàng 10K",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Vàng 14K",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Bạc S925",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Vàng hồng",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Kim cương",
+                "target": "path",
+                "href": "/san-pham"
+              }
+            ]
+          },
+          {
+            "kind": "links",
+            "title": "Nổi bật",
+            "links": [
+              {
+                "label": "Hàng mới",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Bán chạy",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Bộ sưu tập",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Quà tặng",
+                "target": "path",
+                "href": "/san-pham"
+              }
+            ]
+          },
+          {
+            "kind": "promos",
+            "promos": [
+              {
+                "title": "DY MERCER®",
+                "href": "/san-pham",
+                "imageSrc": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80",
+                "imageAlt": "Nhẫn vàng đính đá nhiều màu"
+              },
+              {
+                "title": "BỘ SƯU TẬP DÂY",
+                "href": "/san-pham",
+                "imageSrc": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80",
+                "imageAlt": "Vòng tay vàng và bạc xoắn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mens",
+      "label": "NAM",
+      "kind": "mega",
+      "panel": {
+        "footerLinks": [
+          {
+            "label": "Trang sức nam",
+            "href": "/san-pham"
+          },
+          {
+            "label": "Hướng dẫn chọn size",
+            "href": "/hoi-dap"
+          }
+        ],
+        "columns": [
+          {
+            "kind": "groups",
+            "title": "Danh mục",
+            "groups": [
+              {
+                "heading": "Nhẫn",
+                "viewAllLabel": "Xem tất cả",
+                "viewAllHref": "/san-pham",
+                "links": [
+                  {
+                    "label": "Nhẫn trơn",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Nhẫn khắc",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              },
+              {
+                "heading": "Dây chuyền",
+                "viewAllHref": "/san-pham",
+                "viewAllLabel": "Xem tất cả",
+                "links": [
+                  {
+                    "label": "Mặt dây",
+                    "target": "path",
+                    "href": "/san-pham"
+                  },
+                  {
+                    "label": "Dây bạc",
+                    "target": "path",
+                    "href": "/san-pham"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "links",
+            "title": "Chất liệu",
+            "links": [
+              {
+                "label": "Bạc",
+                "target": "path",
+                "href": "/san-pham"
+              },
+              {
+                "label": "Vàng",
+                "target": "path",
+                "href": "/san-pham"
+              }
+            ]
+          },
+          {
+            "kind": "promos",
+            "promos": [
+              {
+                "title": "NAM — MỚI",
+                "href": "/san-pham",
+                "imageSrc": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80",
+                "imageAlt": "Nhẫn nam"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "gifts",
+      "label": "QUÀ TẶNG",
+      "kind": "link",
+      "link": {
+        "label": "Quà tặng",
+        "target": "path",
+        "href": "/san-pham"
+      }
+    },
+    {
+      "id": "collections",
+      "label": "BỘ SƯU TẬP",
+      "kind": "link",
+      "link": {
+        "label": "Bộ sưu tập",
+        "target": "path",
+        "href": "/bai-viet"
+      }
+    },
+    {
+      "id": "wedding",
+      "label": "WEDDING",
+      "kind": "link",
+      "link": {
+        "label": "Wedding",
+        "target": "path",
+        "href": "/hoi-dap"
+      }
+    }
+  ]
+}

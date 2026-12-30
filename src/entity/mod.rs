@@ -3,6 +3,7 @@ pub mod article;
 pub mod category;
 pub mod clinic;
 pub mod medicine;
+pub mod navigation_menu;
 pub mod product;
 pub mod refresh_token;
 pub mod role;

@@ -1,5 +1,6 @@
 use crate::auth::service::hash_password;
-use crate::entity::{article, category, product, role, staff, ProductAvailability, StaffRole};
+use crate::entity::{article, category, navigation_menu, product, role, staff, ProductAvailability, StaffRole};
+use crate::navigation::service::{HEADER_KEY, HEADER_SEED};
 use crate::state::AppState;
 use chrono::{NaiveDate, Utc};
 use sea_orm::{ActiveModelTrait, EntityTrait, PaginatorTrait, Set, TransactionTrait};
@@ -17,6 +18,26 @@ pub async fn run(state: &AppState) -> Result<(), crate::error::AppError> {
         seed_catalog(state).await?;
         info!("seeded catalog + articles");
     }
+    let menu_count = navigation_menu::Entity::find().count(&state.db).await?;
+    if menu_count == 0 {
+        seed_header_nav(state).await?;
+        info!("seeded header navigation");
+    }
+    Ok(())
+}
+
+async fn seed_header_nav(state: &AppState) -> Result<(), crate::error::AppError> {
+    let now = Utc::now().fixed_offset();
+    navigation_menu::ActiveModel {
+        id: Set(Uuid::new_v4()),
+        key: Set(HEADER_KEY.into()),
+        content: Set(serde_json::from_str(HEADER_SEED).map_err(anyhow::Error::from)?),
+        version: Set(1),
+        created_at: Set(now),
+        updated_at: Set(now),
+    }
+    .insert(&state.db)
+    .await?;
     Ok(())
 }
 

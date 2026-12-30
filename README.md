@@ -1,6 +1,6 @@
 # VCBECOM API
 
-axum + SeaORM (Postgres / Supabase). Cookie JWT, CSRF double-submit. Port `3003`.
+axum + SeaORM (Postgres / Supabase). Cookie JWT, CSRF double-submit. Port `3004`.
 
 ```bash
 cp .env.example .env   # set DATABASE_URL

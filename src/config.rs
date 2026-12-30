@@ -72,7 +72,7 @@ impl AppConfig {
             port: env::var("PORT")
                 .ok()
                 .and_then(|p| p.parse().ok())
-                .unwrap_or(3003),
+                .unwrap_or(3004),
             database_url,
             database_schema,
             jwt_secret: env::var("JWT_SECRET").unwrap_or_else(|_| "dev-secret-change-me".into()),
