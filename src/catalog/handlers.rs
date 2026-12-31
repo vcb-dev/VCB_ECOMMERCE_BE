@@ -1,9 +1,13 @@
-use super::dto::ProductQuery;
+use super::dto::{CreateCategoryDto, ProductQuery, UpdateCategoryDto};
 use super::mappers::{CategoryRecord, ProductCard, ProductDetail};
 use super::service;
+use crate::auth::extract::AuthUser;
+use crate::auth::permissions::CATALOG_WRITE;
+use crate::common::extract::ValidatedJson;
 use crate::error::AppError;
 use crate::state::AppState;
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::Json;
 
 pub async fn list_categories(
@@ -17,6 +21,38 @@ pub async fn get_category(
     Path(slug): Path<String>,
 ) -> Result<Json<CategoryRecord>, AppError> {
     Ok(Json(service::get_category(&state, &slug).await?))
+}
+// Function để tạo danh mục
+pub async fn create_category(
+    State(state): State<AppState>,
+    user: AuthUser,
+    ValidatedJson(dto): ValidatedJson<CreateCategoryDto>,
+) -> Result<Json<CategoryRecord>, AppError> {
+    user.require_permission(CATALOG_WRITE)?;
+    Ok(Json(service::create_category(&state, dto).await?))
+}
+
+// Function để cập nhật danh mục
+pub async fn update_category(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(slug): Path<String>,
+    ValidatedJson(dto): ValidatedJson<UpdateCategoryDto>,
+) -> Result<Json<CategoryRecord>, AppError> {
+    user.require_permission(CATALOG_WRITE)?;
+    Ok(Json(service::update_category(&state, &slug, dto).await?))
+}
+/**
+ * Function để xóa danh mục
+ */
+pub async fn remove_category(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(slug): Path<String>,
+) -> Result<StatusCode, AppError> {
+    user.require_permission(CATALOG_WRITE)?;
+    service::remove_category(&state, &slug).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn list_products(

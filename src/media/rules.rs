@@ -3,6 +3,9 @@ use crate::error::AppError;
 pub const ALLOWED_FOLDERS: &[&str] = &["products", "articles", "files", "misc"];
 pub const MAX_BYTES: usize = 10 * 1024 * 1024;
 
+/**
+ * Function để lấy định dạng file từ content type
+ */
 pub fn extension_for(content_type: &str) -> Result<&'static str, AppError> {
     match content_type {
         "image/jpeg" | "image/jpg" => Ok(".jpg"),
@@ -18,6 +21,9 @@ pub fn extension_for(content_type: &str) -> Result<&'static str, AppError> {
     }
 }
 
+/**
+ * Function để chuẩn hóa thư mục
+ */
 pub fn normalize_folder(raw: Option<&str>) -> Result<&'static str, AppError> {
     let folder = raw.unwrap_or("misc").trim();
     ALLOWED_FOLDERS
@@ -27,6 +33,9 @@ pub fn normalize_folder(raw: Option<&str>) -> Result<&'static str, AppError> {
         .ok_or_else(|| AppError::BadRequest("Thư mục upload không hợp lệ".into()))
 }
 
+/**
+ * Function để lấy URL công khai
+ */
 pub fn public_url(base: &str, key: &str) -> Option<String> {
     let base = base.trim().trim_end_matches('/');
     if base.is_empty() {
@@ -36,6 +45,22 @@ pub fn public_url(base: &str, key: &str) -> Option<String> {
     }
 }
 
+// Hosts must stay in sync with `remotePatterns` in the frontend: next/image
+// throws on an unknown host and takes the whole page down.
+const UNSPLASH_BASE: &str = "https://images.unsplash.com/";
+
+/// Whether the storefront can render this image URL.
+pub fn is_storefront_image(src: &str, r2_base: &str) -> bool {
+    let r2_base = r2_base.trim().trim_end_matches('/');
+    // The trailing slash stops `https://cdn.example.com.evil.com`.
+    let allowed = src.starts_with(UNSPLASH_BASE)
+        || (!r2_base.is_empty() && src.starts_with(&format!("{r2_base}/")));
+    allowed && !src.contains('\\') && !src.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/**
+ * Function để kiểm tra xem key có hợp lệ không
+ */
 pub fn assert_object_key(key: &str) -> Result<(), AppError> {
     if key.is_empty()
         || key.len() > 512
@@ -53,6 +78,9 @@ pub fn assert_object_key(key: &str) -> Result<(), AppError> {
     Ok(())
 }
 
+/**
+ * Module để test các function trong file
+ */
 #[cfg(test)]
 mod tests {
     use super::*;

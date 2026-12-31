@@ -2,6 +2,7 @@ use super::dto::{
     HeaderNavContent, NavColumn, NavItemBody, NavLeafLink, NavLinkTarget, NavPromoTile, NavTextLink,
 };
 use crate::error::AppError;
+use crate::media::rules::is_storefront_image;
 use std::collections::BTreeSet;
 
 const MAX_TEXT_CHARS: usize = 120;
@@ -11,9 +12,6 @@ const MAX_GROUPS: usize = 12;
 const MAX_LINKS: usize = 20;
 const MAX_PROMOS: usize = 4;
 const MAX_UTILITY_LINKS: usize = 2;
-// Hosts must stay in sync with `remotePatterns` in the frontend: next/image
-// throws on an unknown host, and the menu is on every storefront page.
-const UNSPLASH_BASE: &str = "https://images.unsplash.com/";
 
 fn bad(message: String) -> AppError {
     AppError::BadRequest(message)
@@ -112,12 +110,7 @@ fn check_promo(promo: &NavPromoTile, r2_base: &str) -> Result<(), AppError> {
     check_text("Tiêu đề quảng cáo", &promo.title)?;
     check_text("Mô tả ảnh", &promo.image_alt)?;
     check_href(&promo.title, &promo.href)?;
-    let r2_base = r2_base.trim().trim_end_matches('/');
-    let src = &promo.image_src;
-    // The trailing slash stops `https://cdn.example.com.evil.com`.
-    let allowed = src.starts_with(UNSPLASH_BASE)
-        || (!r2_base.is_empty() && src.starts_with(&format!("{r2_base}/")));
-    if !allowed || has_unsafe_chars(src) {
+    if !is_storefront_image(&promo.image_src, r2_base) {
         return Err(bad(format!(
             "Ảnh của \"{}\" không hợp lệ. Hãy tải ảnh lên từ trang quản trị",
             promo.title

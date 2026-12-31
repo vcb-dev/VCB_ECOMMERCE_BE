@@ -3,6 +3,7 @@ pub use sea_orm_migration::prelude::*;
 pub mod pg_url;
 mod m20251225_000001_init;
 mod m20261230_000001_navigation_menus;
+mod m20261230_000002_category_home_tiles;
 
 pub struct Migrator;
 
@@ -15,6 +16,7 @@ impl MigratorTrait for Migrator {
         vec![
             Box::new(m20251225_000001_init::Migration),
             Box::new(m20261230_000001_navigation_menus::Migration),
+            Box::new(m20261230_000002_category_home_tiles::Migration),
         ]
     }
 }

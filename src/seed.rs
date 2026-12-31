@@ -14,7 +14,10 @@ pub async fn run(state: &AppState) -> Result<(), crate::error::AppError> {
         info!("seeded admin role + staff");
     }
     let category_count = category::Entity::find().count(&state.db).await?;
-    if category_count == 0 {
+    let article_count = article::Entity::find().count(&state.db).await?;
+    // Staff can delete every category; reseeding then would hit the unique
+    // article slugs and stop the server from starting.
+    if category_count == 0 && article_count == 0 {
         seed_catalog(state).await?;
         info!("seeded catalog + articles");
     }
@@ -88,6 +91,9 @@ async fn seed_catalog(state: &AppState) -> Result<(), crate::error::AppError> {
             "Thực phẩm bảo vệ sức khỏe và sản phẩm hỗ trợ giấc ngủ, làm việc, phục hồi hàng ngày."
                 .into(),
         ),
+        image_url: Set(None),
+        image_alt: Set(None),
+        home_position: Set(None),
         created_at: Set(now),
         updated_at: Set(now),
     }
@@ -101,6 +107,9 @@ async fn seed_catalog(state: &AppState) -> Result<(), crate::error::AppError> {
         description: Set(
             "Thiết bị nhỏ dùng tại nhà, thông số kỹ thuật rõ, bảo hành minh bạch.".into(),
         ),
+        image_url: Set(None),
+        image_alt: Set(None),
+        home_position: Set(None),
         created_at: Set(now),
         updated_at: Set(now),
     }

@@ -88,3 +88,18 @@ pub async fn save_header(
             )
         })
 }
+/**
+ * Function để kiểm tra xem menu có link tới danh mục không
+ */
+pub async fn header_links_to_category(state: &AppState, slug: &str) -> Result<bool, AppError> {
+    let Some(menu) = navigation_menu::Entity::find()
+        .filter(navigation_menu::Column::Key.eq(HEADER_KEY))
+        .one(&state.db)
+        .await?
+    else {
+        return Ok(false);
+    };
+    let content: HeaderNavContent =
+        serde_json::from_value(menu.content).map_err(anyhow::Error::from)?;
+    Ok(rules::category_slugs(&content).contains(slug))
+}
