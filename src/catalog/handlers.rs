@@ -1,4 +1,6 @@
-use super::dto::{CreateCategoryDto, ProductQuery, UpdateCategoryDto};
+use super::dto::{
+    CreateCategoryDto, CreateProductDto, ProductQuery, SaveProductDto, UpdateCategoryDto,
+};
 use super::mappers::{CategoryRecord, ProductCard, ProductDetail};
 use super::service;
 use crate::auth::extract::AuthUser;
@@ -69,4 +71,33 @@ pub async fn get_product(
     Path(slug): Path<String>,
 ) -> Result<Json<ProductDetail>, AppError> {
     Ok(Json(service::get_product(&state, &slug).await?))
+}
+
+pub async fn create_product(
+    State(state): State<AppState>,
+    user: AuthUser,
+    ValidatedJson(dto): ValidatedJson<CreateProductDto>,
+) -> Result<Json<ProductDetail>, AppError> {
+    user.require_permission(CATALOG_WRITE)?;
+    Ok(Json(service::create_product(&state, dto).await?))
+}
+
+pub async fn update_product(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(slug): Path<String>,
+    ValidatedJson(dto): ValidatedJson<SaveProductDto>,
+) -> Result<Json<ProductDetail>, AppError> {
+    user.require_permission(CATALOG_WRITE)?;
+    Ok(Json(service::update_product(&state, &slug, dto).await?))
+}
+
+pub async fn remove_product(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(slug): Path<String>,
+) -> Result<StatusCode, AppError> {
+    user.require_permission(CATALOG_WRITE)?;
+    service::remove_product(&state, &slug).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

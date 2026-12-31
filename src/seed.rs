@@ -278,6 +278,7 @@ async fn insert_product(
         brand: Set("VCBECOM".into()),
         availability: Set(ProductAvailability::InStock),
         category_id: Set(category_id),
+        images: Set(serde_json::json!([])),
         specs: Set(specs),
         benefits: Set(benefits),
         usage: Set(usage),

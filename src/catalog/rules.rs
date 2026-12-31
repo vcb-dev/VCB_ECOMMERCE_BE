@@ -1,3 +1,4 @@
+use super::dto::SaveProductDto;
 use crate::error::AppError;
 use crate::media::rules::is_storefront_image;
 use validator::ValidationError;
@@ -53,6 +54,67 @@ pub fn check_category_image(
     Err(AppError::BadRequest(message.into()))
 }
 
+const MAX_IMAGES: usize = 8;
+const MAX_ROWS: usize = 30;
+
+fn check_text(name: &str, value: &str, max: usize) -> Result<(), AppError> {
+    if value.trim().is_empty() {
+        return Err(AppError::BadRequest(format!("{name} không được để trống")));
+    }
+    if value.chars().count() > max {
+        return Err(AppError::BadRequest(format!("{name} tối đa {max} ký tự")));
+    }
+    Ok(())
+}
+
+pub fn check_product(dto: &SaveProductDto, r2_base: &str) -> Result<(), AppError> {
+    let bad = |message: &str| Err(AppError::BadRequest(message.into()));
+    check_text("Tên sản phẩm", &dto.name, 150)?;
+    check_text("Mô tả ngắn", &dto.short_description, 300)?;
+    check_text("Mô tả chi tiết", &dto.description, 10_000)?;
+    check_text("Mã SKU", &dto.sku, 64)?;
+    check_text("Thương hiệu", &dto.brand, 120)?;
+    if dto.price <= 0 {
+        return bad("Giá bán phải lớn hơn 0");
+    }
+    if dto.compare_at_price.is_some_and(|old| old <= dto.price) {
+        return bad("Giá cũ phải cao hơn giá bán");
+    }
+    if dto.images.is_empty() || dto.images.len() > MAX_IMAGES {
+        return bad("Sản phẩm phải có từ 1 đến 8 ảnh");
+    }
+    for image in &dto.images {
+        check_text("Mô tả ảnh", &image.alt, 120)?;
+        if !is_storefront_image(&image.url, r2_base) {
+            return bad("Ảnh không hợp lệ. Hãy tải ảnh lên từ trang quản trị");
+        }
+    }
+    let rows = [
+        dto.specs.len(),
+        dto.benefits.len(),
+        dto.usage.len(),
+        dto.faqs.len(),
+    ];
+    if rows.into_iter().any(|len| len > MAX_ROWS) {
+        return bad("Thông số, điểm nổi bật, cách dùng và câu hỏi: mỗi phần tối đa 30 dòng");
+    }
+    for spec in &dto.specs {
+        check_text("Tên thông số", &spec.label, 120)?;
+        check_text("Giá trị thông số", &spec.value, 500)?;
+    }
+    for line in &dto.benefits {
+        check_text("Điểm nổi bật", line, 500)?;
+    }
+    for line in &dto.usage {
+        check_text("Cách dùng", line, 500)?;
+    }
+    for faq in &dto.faqs {
+        check_text("Câu hỏi", &faq.question, 300)?;
+        check_text("Câu trả lời", &faq.answer, 2_000)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -81,6 +143,43 @@ mod tests {
         assert!(!check(None, None, Some(1)));
         assert!(!check(url, Some(" "), None));
         assert!(!check(Some("https://evil.com/a.jpg"), Some("a"), None));
+    }
+
+    #[test]
+    fn product_rules() {
+        let valid = serde_json::json!({
+            "name": "Nhẫn bạc", "shortDescription": "Bạc 925", "description": "Nhẫn bạc 925",
+            "price": 500_000, "compareAtPrice": 600_000, "sku": "N-01", "brand": "VCBECOM",
+            "availability": "InStock", "categorySlug": "nhan",
+            "images": [{"url": "https://cdn.example.com/products/a.jpg", "alt": "Nhẫn bạc"}],
+            "specs": [{"label": "Chất liệu", "value": "Bạc 925"}],
+            "benefits": ["Bền màu"], "usage": [], "faqs": [{"question": "a", "answer": "b"}]
+        });
+        let check = |key: &str, value: serde_json::Value| {
+            let mut json = valid.clone();
+            json[key] = value;
+            let dto: SaveProductDto = serde_json::from_value(json).unwrap();
+            check_product(&dto, "https://cdn.example.com").is_ok()
+        };
+        let image = &valid["images"][0];
+        assert!(check("name", "Nhẫn".into()));
+        assert!(check("compareAtPrice", serde_json::Value::Null));
+        for (key, value) in [
+            ("name", serde_json::json!(" ")),
+            ("sku", serde_json::json!("")),
+            ("price", serde_json::json!(0)),
+            ("compareAtPrice", serde_json::json!(500_000)),
+            ("images", serde_json::json!([])),
+            ("images", serde_json::json!(vec![image; 9])),
+            ("images", serde_json::json!([{"url": image["url"], "alt": ""}])),
+            ("images", serde_json::json!([{"url": "https://evil.com/a.jpg", "alt": "a"}])),
+            ("specs", serde_json::json!([{"label": "Đá", "value": ""}])),
+            ("benefits", serde_json::json!([""])),
+            ("usage", serde_json::json!(vec!["a"; 31])),
+            ("faqs", serde_json::json!([{"question": "", "answer": "b"}])),
+        ] {
+            assert!(!check(key, value.clone()), "{key} = {value}");
+        }
     }
 
     #[test]

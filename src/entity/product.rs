@@ -20,6 +20,8 @@ pub struct Model {
     pub brand: String,
     pub availability: ProductAvailability,
     pub category_id: Uuid,
+    /// `[{ url, alt }]`; the first one is the main image.
+    pub images: Json,
     pub specs: Json,
     pub benefits: Json,
     pub usage: Json,

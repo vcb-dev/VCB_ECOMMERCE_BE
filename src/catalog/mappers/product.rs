@@ -1,14 +1,20 @@
 use crate::entity::{category, product, ProductAvailability};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ProductImage {
+    pub url: String,
+    pub alt: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProductSpec {
     pub label: String,
     pub value: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ProductFaq {
     pub question: String,
     pub answer: String,
@@ -27,6 +33,9 @@ pub struct ProductCard {
     pub category_slug: String,
     pub category_name: String,
     pub availability: ProductAvailability,
+    pub sku: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub image: Option<ProductImage>,
 }
 
 #[derive(Debug, Serialize)]
@@ -52,11 +61,26 @@ pub struct ProductDetail {
     pub sku: String,
     pub brand: String,
     pub description: String,
+    pub images: Vec<ProductImage>,
     pub specs: Vec<ProductSpec>,
     pub benefits: Vec<String>,
     pub usage: Vec<String>,
     pub faqs: Vec<ProductFaq>,
     pub breadcrumbs: Vec<Breadcrumb>,
+}
+
+fn json_images(value: &serde_json::Value) -> Vec<ProductImage> {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| {
+            Some(ProductImage {
+                url: item.get("url")?.as_str()?.to_string(),
+                alt: item.get("alt")?.as_str()?.to_string(),
+            })
+        })
+        .collect()
 }
 
 fn json_specs(value: &serde_json::Value) -> Vec<ProductSpec> {
@@ -107,6 +131,8 @@ pub fn map_card(product: &product::Model, category: &category::Model) -> Product
         category_slug: category.slug.clone(),
         category_name: category.name.clone(),
         availability: product.availability,
+        sku: product.sku.clone(),
+        image: json_images(&product.images).into_iter().next(),
     }
 }
 
@@ -122,9 +148,10 @@ pub fn map_detail(product: product::Model, category: category::Model) -> Product
         category_slug: card.category_slug.clone(),
         category_name: card.category_name.clone(),
         availability: card.availability,
-        sku: product.sku,
+        sku: card.sku,
         brand: product.brand,
         description: product.description,
+        images: json_images(&product.images),
         specs: json_specs(&product.specs),
         benefits: json_strings(&product.benefits),
         usage: json_strings(&product.usage),

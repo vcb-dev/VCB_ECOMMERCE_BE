@@ -1,5 +1,5 @@
-use super::dto::{CreateCategoryDto, UpdateCategoryDto};
-use super::rules::check_category_image;
+use super::dto::{CreateCategoryDto, CreateProductDto, SaveProductDto, UpdateCategoryDto};
+use super::rules::{check_category_image, check_product};
 use super::mappers::{
     map_card, map_category, map_detail, CategoryRecord, ProductCard, ProductDetail,
 };
@@ -9,7 +9,7 @@ use crate::navigation;
 use crate::state::AppState;
 use chrono::Utc;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, EntityTrait, QueryFilter, QueryOrder, Set, SqlErr,
+    ActiveModelTrait, ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, Set, SqlErr,
 };
 use uuid::Uuid;
 
@@ -155,4 +155,87 @@ pub async fn get_product(state: &AppState, slug: &str) -> Result<ProductDetail, 
         .ok_or_else(|| AppError::NotFound("Không tìm thấy sản phẩm".into()))?;
     let category = category.ok_or_else(|| AppError::NotFound("Không tìm thấy sản phẩm".into()))?;
     Ok(map_detail(product, category))
+}
+
+fn product_conflict(err: DbErr) -> AppError {
+    match err.sql_err() {
+        Some(SqlErr::UniqueConstraintViolation(detail)) if detail.contains("sku") => {
+            AppError::Conflict("Mã SKU này đã được sản phẩm khác dùng".into())
+        }
+        Some(SqlErr::UniqueConstraintViolation(_)) => {
+            AppError::Conflict("Slug này đã được sản phẩm khác dùng".into())
+        }
+        _ => err.into(),
+    }
+}
+
+/// Checks the input and sets every column staff can edit.
+async fn fill_product(
+    state: &AppState,
+    row: &mut product::ActiveModel,
+    dto: SaveProductDto,
+) -> Result<category::Model, AppError> {
+    check_product(&dto, &state.config.r2.public_base_url)?;
+    let category = category::Entity::find()
+        .filter(category::Column::Slug.eq(&dto.category_slug))
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| AppError::BadRequest("Danh mục đã chọn không còn tồn tại".into()))?;
+    row.name = Set(dto.name.trim().into());
+    row.short_description = Set(dto.short_description.trim().into());
+    row.description = Set(dto.description.trim().into());
+    row.price = Set(dto.price);
+    row.compare_at_price = Set(dto.compare_at_price);
+    row.sku = Set(dto.sku.trim().into());
+    row.brand = Set(dto.brand.trim().into());
+    row.availability = Set(dto.availability);
+    row.category_id = Set(category.id);
+    row.images = Set(serde_json::json!(dto.images));
+    row.specs = Set(serde_json::json!(dto.specs));
+    row.benefits = Set(serde_json::json!(dto.benefits));
+    row.usage = Set(serde_json::json!(dto.usage));
+    row.faqs = Set(serde_json::json!(dto.faqs));
+    row.updated_at = Set(Utc::now().fixed_offset());
+    Ok(category)
+}
+
+pub async fn create_product(
+    state: &AppState,
+    dto: CreateProductDto,
+) -> Result<ProductDetail, AppError> {
+    let mut row = product::ActiveModel {
+        id: Set(Uuid::new_v4()),
+        slug: Set(dto.slug),
+        currency: Set("VND".into()),
+        created_at: Set(Utc::now().fixed_offset()),
+        ..Default::default()
+    };
+    let category = fill_product(state, &mut row, dto.product).await?;
+    let row = row.insert(&state.db).await.map_err(product_conflict)?;
+    Ok(map_detail(row, category))
+}
+
+async fn find_product(state: &AppState, slug: &str) -> Result<product::Model, AppError> {
+    product::Entity::find()
+        .filter(product::Column::Slug.eq(slug))
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| AppError::NotFound("Không tìm thấy sản phẩm".into()))
+}
+
+pub async fn update_product(
+    state: &AppState,
+    slug: &str,
+    dto: SaveProductDto,
+) -> Result<ProductDetail, AppError> {
+    let mut row: product::ActiveModel = find_product(state, slug).await?.into();
+    let category = fill_product(state, &mut row, dto).await?;
+    let row = row.update(&state.db).await.map_err(product_conflict)?;
+    Ok(map_detail(row, category))
+}
+
+pub async fn remove_product(state: &AppState, slug: &str) -> Result<(), AppError> {
+    let row = find_product(state, slug).await?;
+    product::Entity::delete_by_id(row.id).exec(&state.db).await?;
+    Ok(())
 }

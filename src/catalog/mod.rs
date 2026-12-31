@@ -30,6 +30,14 @@ pub fn routes() -> Router<AppState> {
                 .put(handlers::update_category)
                 .delete(handlers::remove_category),
         )
-        .route("/catalog/products", get(handlers::list_products))
-        .route("/catalog/products/{slug}", get(handlers::get_product))
+        .route(
+            "/catalog/products",
+            get(handlers::list_products).post(handlers::create_product),
+        )
+        .route(
+            "/catalog/products/{slug}",
+            get(handlers::get_product)
+                .put(handlers::update_product)
+                .delete(handlers::remove_product),
+        )
 }
